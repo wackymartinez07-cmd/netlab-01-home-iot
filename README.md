@@ -74,6 +74,12 @@ pt_cli {"device":"SW1","commands":["enable","show interfaces trunk"]}
 
 Compare PC2’s web success with its failed ping to PC1. Check the two ACL entries and inbound binding on G0/0.20 before interpreting the loss. R1 must reach PC1 as a control. No link shutdown is necessary.
 
+### Rebuild the editable diagram
+
+The saved project already contains the homeowner’s story, the traffic matrix and the three role cards. On a **fresh deployment only**, load [presentation.json](presentation.json). Pass its `description` to `pt_project_metadata`, then pass each object in `notes` directly to `pt_add_note` in order. Keep the HTML intact. These are native notes, not a background image. If you renumber, update the notes and probes too.
+
+Layout inspiration: [role labels](https://github.com/CodeNinja585/campus-intervlan-network/blob/HEAD/artifacts/topology/Network_Topology.png) and [traffic flows](https://github.com/dretcanu/enterprise-campus-network-design/blob/HEAD/diagrams/nat-routing-flow.png).
+
 ### Persistence and scope
 
 After all normal checks pass, call `pt_cli` with `commands=["enable","write memory"]` on R1, SW1. Require IOS confirmation. Save with `pt_save_project(filename="lab.pkt", directory=<new absolute directory>, overwrite=false)`, check its nonzero size, then `pt_open_project(path=<absolute saved file>)`. Advance time, repeat the inventory and normal probes without setup, and capture `pt_screenshot(filename="netlab-01-home-iot")`. Verify project identity before restoring the clean baseline.
