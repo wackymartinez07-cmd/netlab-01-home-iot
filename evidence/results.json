@@ -1,0 +1,396 @@
+{
+  "lab": "netlab-01-home-iot",
+  "packetTracer": "9.0.1.0858",
+  "sha256": {
+    "build/plan.json": "d4a5c22960fa9279e4e4630c3e620c34ab20da82f9439074bcb2e75e59423581",
+    "lab.pkt": "c68b9a8c14cf96bdcff40c32aa5266eaeb3fde189122326deb4295ecf029c404",
+    "evidence/topology.png": "febd971fd791bfaaf90a6da8419895a48cedcdaa21a2352af3b6fc9a725ce006"
+  },
+  "packetBytes": 59100,
+  "devices": 5,
+  "links": 4,
+  "offline": {
+    "negativeTestsPassed": 7,
+    "secondBuildChanged": 0,
+    "validatorErrors": 0,
+    "validatorWarnings": 0
+  },
+  "checks": [
+    {
+      "phase": "baseline",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 5,
+        "links": 4,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 4,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "VLANs and trunks",
+      "source": "SW1",
+      "destination": "access and uplink ports",
+      "expectation": "assigned access VLANs, 802.1Q forwarding on configured trunks with native 1",
+      "actual": {
+        "access": [
+          [
+            10,
+            [
+              "FastEthernet0/1"
+            ]
+          ],
+          [
+            20,
+            [
+              "FastEthernet0/2"
+            ]
+          ],
+          [
+            30,
+            [
+              "FastEthernet0/3"
+            ]
+          ]
+        ],
+        "trunk": [
+          "Gig0/1      on           802.1q         trunking      1",
+          "Gig0/1      10,20,30"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "inbound policy",
+      "source": "R1",
+      "destination": "client ingress",
+      "expectation": "permit only assigned HTTP destination before deny IP; enforce inbound",
+      "actual": {
+        "device": "R1",
+        "acls": [
+          {
+            "id": "101",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.1.20.0 0.0.0.255 host 10.1.30.10 eq www",
+              "deny ip any any"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "port": "GigabitEthernet0/0.20",
+            "acl_in": "101",
+            "acl_out": ""
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.1.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.1.20.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.1.30.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.1.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.10",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.1.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.20",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.1.30.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.30",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC2",
+      "destination": "http://10.1.30.10",
+      "expectation": "retrieve netlab-01-SRV1",
+      "actual": {
+        "url": "http://10.1.30.10",
+        "text": "netlab-01-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "PC2",
+      "destination": "10.1.10.11",
+      "expectation": "no echo replies",
+      "actual": "PC2 → 10.1.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "R1",
+      "destination": "10.1.10.11",
+      "expectation": "echo replies",
+      "actual": "R1 → 10.1.10.11: CONNECTIVITY OK\nSuccess rate is 100 percent (5/5)",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://10.1.30.10",
+      "expectation": "retrieve netlab-01-SRV1",
+      "actual": {
+        "url": "http://10.1.30.10",
+        "text": "netlab-01-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "startup configuration",
+      "source": "IOS",
+      "destination": "NVRAM",
+      "expectation": "all routers and switches confirm write memory",
+      "actual": [
+        [
+          "R1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 5,
+        "links": 4,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 4,
+        "addressDifferences": [],
+        "unnumbered": [
+          "R1:GigabitEthernet0/0"
+        ],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "VLANs and trunks",
+      "source": "SW1",
+      "destination": "access and uplink ports",
+      "expectation": "assigned access VLANs, 802.1Q forwarding on configured trunks with native 1",
+      "actual": {
+        "access": [
+          [
+            10,
+            [
+              "FastEthernet0/1"
+            ]
+          ],
+          [
+            20,
+            [
+              "FastEthernet0/2"
+            ]
+          ],
+          [
+            30,
+            [
+              "FastEthernet0/3"
+            ]
+          ]
+        ],
+        "trunk": [
+          "Gig0/1      on           802.1q         trunking      1",
+          "Gig0/1      10,20,30"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inbound policy",
+      "source": "R1",
+      "destination": "client ingress",
+      "expectation": "permit only assigned HTTP destination before deny IP; enforce inbound",
+      "actual": {
+        "device": "R1",
+        "acls": [
+          {
+            "id": "101",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.1.20.0 0.0.0.255 host 10.1.30.10 eq www",
+              "deny ip any any"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "port": "GigabitEthernet0/0.20",
+            "acl_in": "101",
+            "acl_out": ""
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.1.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.1.20.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "10.1.30.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.1.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.10",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.1.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.20",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "10.1.30.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/0.30",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC2",
+      "destination": "http://10.1.30.10",
+      "expectation": "retrieve netlab-01-SRV1",
+      "actual": {
+        "url": "http://10.1.30.10",
+        "text": "netlab-01-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "PC2",
+      "destination": "10.1.10.11",
+      "expectation": "no echo replies",
+      "actual": "PC2 → 10.1.10.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "R1",
+      "destination": "10.1.10.11",
+      "expectation": "echo replies",
+      "actual": "R1 → 10.1.10.11: CONNECTIVITY OK\nSuccess rate is 100 percent (5/5)",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://10.1.30.10",
+      "expectation": "retrieve netlab-01-SRV1",
+      "actual": {
+        "url": "http://10.1.30.10",
+        "text": "netlab-01-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    }
+  ]
+}
